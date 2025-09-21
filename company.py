@@ -51,8 +51,179 @@ departments = [
     },
 ]
 
+"""
+1. Вывести названия всех отделов
+2. Вывести имена всех сотрудников компании.
+3. Вывести имена всех сотрудников компании с указанием отдела, в котором они работают.
+4. Вывести имена всех сотрудников компании, которые получают больше 100к.
+5. Вывести позиции, на которых люди получают меньше 80к (можно с повторениями).
+6. Посчитать, сколько денег в месяц уходит на каждый отдел – и вывести вместе с названием отдела
+"""
+print(f'1. Названия всех отделов:')
+for department in departments:
+    print(f'   {department['title']}')
+
+print(f'2. Имена всех сотрудников компании:')
+for department in departments:
+    for employer in department['employers']:
+        print(f'   {employer['first_name']} {employer['last_name']}')
+
+print(f'3. Имена всех сотрудников компании с указанием отдела, в котором они работают:')
+for department in departments:
+    department_name = department['title']
+    for employer in department['employers']:
+        print(f'   {employer['first_name']} {employer['last_name']} works in {department_name}')
+
+print(f'4. Имена всех сотрудников компании, которые получают больше 100к')
+for department in departments:
+    for employer in department['employers']:
+        if employer['salary_rub'] >= 100000:
+            print(f'   {employer['first_name']} {employer['last_name']}')
+
+print(f'5. Позиции, на которых люди получают меньше 80к:')
+bad_positions = []
+for department in departments:
+    for employer in department['employers']:
+        if employer['salary_rub'] < 80000 and employer['position'] not in bad_positions:
+            bad_positions.append(employer['position'])
+            print(f'   {employer['position']}')
+
+print(f'6. Затраты на зарплату в месяц на каждый отдел:')
+for department in departments:
+    losses = 0
+    for employer in department['employers']:
+        losses += employer['salary_rub']
+    print(f'   {department['title']}: {losses}')
+
+"""
+Второй уровень:
+7. Вывести названия отделов с указанием минимальной зарплаты в нём.
+8. Вывести названия отделов с указанием минимальной, средней и максимальной зарплаты в нём.
+9. Вывести среднюю зарплату по всей компании.
+10. Вывести названия должностей, которые получают больше 90к без повторений.
+11. Посчитать среднюю зарплату по каждому отделу среди девушек (их зовут Мишель, Николь, Кристина и Кейтлин).
+12. Вывести без повторений имена людей, чьи фамилии заканчиваются на гласную букву.
+"""
+print(f'7. Минимальная зарплата в каждом отделе:')
+for department in departments:
+    salaries = []
+    for employer in department['employers']:
+        salaries.append(employer['salary_rub'])
+    print(f'   {department['title']}: {min(salaries)}')
+
+print(f'8. Минимальная, средняя и максимальная зарплата в каждом отделе:')
+for department in departments:
+    salaries = []
+    for employer in department['employers']:
+        salaries.append(employer['salary_rub'])
+    print(f'   {department['title']}: \n      min: {min(salaries)}\n      avg: {sum(salaries)/len(salaries)}\n      max: {max(salaries)}')
+
+salaries = []
+for department in departments:
+    for employer in department['employers']:
+        salaries.append(employer['salary_rub'])
+print(f'9. Средняя зарплата в компании: {sum(salaries)/len(salaries)}')
+
+print(f'10. Позиции, на которых люди получают больше 90к:')
+good_positions = []
+for department in departments:
+    for employer in department['employers']:
+        if employer['salary_rub'] > 90000 and employer['position'] not in good_positions:
+            good_positions.append(employer['position'])
+            print(f'    {employer['position']}')
+
+print(f'11. Средняя зарплата по каждому отделу среди девушек:')
+women = ['Michelle', 'Nicole', 'Christina', 'Caitlin']
+for department in departments:
+    salaries = []
+    for employer in department['employers']:
+        if employer['first_name'] in women:
+            salaries.append(employer['salary_rub'])
+    print(f'    {department['title']}: {sum(salaries)/len(salaries)}')
+
+print(f'12. Имена людей, чьи фамилии заканчиваются на гласную букву:')
+employers_last_name = []
+vowels = ['a', 'e', 'i', 'o', 'u', 'y']
+for department in departments:
+    for employer in department['employers']:
+        if employer['last_name'] not in employers_last_name and employer['last_name'][-1] in vowels:
+            print(f'    {employer['first_name']} {employer['last_name']}')
+            employers_last_name.append(employer['last_name'])
+
+"""
+Третий уровень:
+Теперь вам пригодится ещё список taxes, в котором хранится информация о налогах на сотрудников из разных департаметов.
+Если department None, значит, этот налог применяется ко всем сотрудникам компании.
+Иначе он применяется только к сотрудникам департмента, название которого совпадает с тем, что записано по ключу department.
+К одному сотруднику может применяться несколько налогов.
+
+13. Вывести список отделов со средним налогом на сотрудников этого отдела.
+14. Вывести список всех сотредников с указанием зарплаты "на руки" и зарплаты с учётом налогов.
+15. Вывести список отделов, отсортированный по месячной налоговой нагрузки.
+16. Вывести всех сотрудников, за которых компания платит больше 100к налогов в год.
+17. Вывести имя и фамилию сотрудника, за которого компания платит меньше всего налогов.
+"""
+
 taxes = [
     {"department": None, "name": "vat", "value_percents": 13},
-    {"department": "IT Department", "name": "hiring", "value_percents": 6},
+    {"department": "IT department", "name": "hiring", "value_percents": 6},
     {"department": "BizDev Department", "name": "sales", "value_percents": 20},
 ]
+
+print(f'13. Средний налог на сотрудников по отделу:')
+for department in departments:
+    taxes_sum = []
+    for employer in department['employers']:
+        for tax in taxes:
+            if tax['department'] is None or tax['department'] == department['title']:
+                taxes_sum.append(employer['salary_rub']*(tax['value_percents']/100))
+    print(f'    {department['title']}: {sum(taxes_sum)/len(taxes_sum)}')
+
+print(f'14. Зарплата сотрудников "на руки" и зарплата с учётом налогов:')
+for department in departments:
+    for employer in department['employers']:
+        salary_taxes = 0
+        for tax in taxes:
+            if tax['department'] is None or tax['department'] == department['title']:
+                salary_taxes += employer['salary_rub']*(tax['value_percents']/100)
+        print(f'    {employer['first_name']} {employer['last_name']}:')
+        print(f'      clean: {employer['salary_rub']-salary_taxes}')
+        print(f'      with taxes: {employer['salary_rub']}')
+
+print(f'15. Cписок отделов, отсортированный по месячной налоговой нагрузке:')
+for department in departments:
+    taxes_sum = []
+    for employer in department['employers']:
+        for tax in taxes:
+            if tax['department'] is None or tax['department'] == department['title']:
+                taxes_sum.append(employer['salary_rub']*(tax['value_percents']/100))
+    department['taxes_sum'] = sum(taxes_sum)
+departments.sort(key=lambda x: x['taxes_sum'])
+for department in departments:
+    print(f'     {department['title']}: {department['taxes_sum']}')
+
+print(f'16. Сотрудники, за которых компания платит больше 100к налогов в год:')
+for department in departments:
+    for employer in department['employers']:
+        taxes_sum = 0
+        for tax in taxes:
+            if tax['department'] is None or tax['department'] == department['title']:
+                taxes_sum += employer['salary_rub']*(tax['value_percents']/100)
+        if taxes_sum*12 > 100000:
+            print(f'    {employer['first_name']} {employer['last_name']}: {taxes_sum*12}')
+
+employers_only = []
+for department in departments:
+    for employer in department['employers']:
+        taxes_sum = 0
+        for tax in taxes:
+            if tax['department'] is None or tax['department'] == department['title']:
+                taxes_sum += employer['salary_rub']*(tax['value_percents']/100)
+        employer_one = {
+            'first_name': employer['first_name'],
+            'last_name': employer['last_name'],
+            'taxes_sum': taxes_sum
+        }
+        employers_only.append(employer_one)
+employers_only.sort(key=lambda x: x['taxes_sum'])
+print(f'17. Сотрудник, за которого компания платит меньше всего налогов: {employers_only[0]['first_name']} {employers_only[0]['last_name']}')
